@@ -5,6 +5,14 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Локальный файл .env (в git не попадает): строки КЛЮЧ=значение. Переменные окружения сервера главнее.
+_env = BASE_DIR / '.env'
+if _env.exists():
+    for _line in _env.read_text(encoding='utf-8').splitlines():
+        _key, _sep, _value = _line.partition('=')
+        if _sep and not _line.lstrip().startswith('#'):
+            os.environ.setdefault(_key.strip(), _value.strip())
+
 # На сервере задайте переменные окружения:
 #   DJANGO_DEBUG=0, DJANGO_SECRET_KEY=<длинная случайная строка>,
 #   DJANGO_HOSTS=technivex.kz,www.technivex.kz
@@ -73,3 +81,28 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Фотографии товаров, загруженные через админку
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# === Куда дублируются заявки (кроме админки). Пустое значение = канал выключен. ===
+# Почта Gmail: EMAIL_HOST_USER = ящик-отправитель, EMAIL_HOST_PASSWORD = пароль приложения Google
+# (myaccount.google.com/apppasswords), LEADS_EMAIL = куда слать (по умолчанию тот же ящик, можно через запятую).
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = f'Technivex <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'webmaster@localhost'
+LEADS_EMAIL = [a.strip() for a in os.environ.get('LEADS_EMAIL', EMAIL_HOST_USER).split(',') if a.strip()]
+# Google Таблица: адрес веб-приложения Apps Script (integrations/google_sheet.gs) и общий секрет.
+LEADS_SHEET_URL = os.environ.get('LEADS_SHEET_URL', '')
+LEADS_SHEET_TOKEN = os.environ.get('LEADS_SHEET_TOKEN', '')
+# Адрес сайта для ссылок на заявку в админке из письма и таблицы.
+SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000').rstrip('/')
+LEADS_ASYNC = True  # отправлять в фоне, чтобы посетитель не ждал почту и таблицу
+
+LOGGING = {
+    'version': 1, 'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {'shop.notify': {'handlers': ['console'], 'level': 'INFO'}},
+}

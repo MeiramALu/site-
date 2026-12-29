@@ -13,30 +13,46 @@
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
+{% with page=request.resolver_match.url_name %}
 <a class="skip" href="#main">К содержанию</a>
 <header class="top"><div class="wrap">
-  <a class="logo" href="{% url 'home' %}" aria-label="Technivex, на главную">TECHNI<b>VEX</b><small>Engineering &amp; Supply</small></a>
+  <a class="logo" href="{% url 'home' %}">TECHNI<b>VEX</b><small>Поставка промышленного оборудования</small></a>
   <form class="find" role="search" action="{% url 'catalog' %}">
     <input id="search" name="q" type="search" value="{{ request.GET.q }}" maxlength="100" placeholder="Поиск: насос, клапан, DN50" aria-label="Поиск по каталогу" autocomplete="off" data-url="{% url 'search' %}">
     <button aria-label="Найти"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
     <div class="found" id="found" role="listbox" aria-label="Найденные товары" hidden></div>
   </form>
   <a class="tel" href="tel:{{ contacts.phone_link }}">{{ contacts.phone }}</a>
-  <a class="btn top-btn" href="{% url 'quote' %}">Оставить заявку</a>
-  <button class="burger" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
-  <nav class="nav" id="nav" aria-label="Основное меню"><a href="{% url 'catalog' %}"{% if request.resolver_match.url_name == 'catalog' %} aria-current="page"{% endif %}>Каталог</a><a href="{% url 'home' %}#services">Услуги</a><a href="{% url 'home' %}#brands">Марки</a><a href="{% url 'home' %}#about">О компании</a><a href="{% url 'home' %}#contacts">Контакты</a></nav>
+  <a class="btn top-btn" href="#contacts">Связаться с нами</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg><span>Меню</span></button>
+  <nav class="nav" id="nav" aria-label="Основное меню">
+    <div class="has-mega"><a href="{% url 'catalog' %}"{% if page == 'catalog' or page == 'item' %} aria-current="page"{% endif %}>Каталог</a>
+      <div class="mega"><div class="wrap">{% for c in menu %}<div><a class="mega-h" href="{% url 'catalog' %}#{{ c.slug }}">{{ c.name }}</a>
+        <ul>{% for p in c.products.all %}<li><a href="{% url 'catalog' %}#{{ p.slug }}">{{ p.name }}</a></li>{% endfor %}</ul></div>{% endfor %}</div></div></div>
+    <a href="{% url 'brands' %}"{% if page == 'brands' %} aria-current="page"{% endif %}>Марки</a>
+    {% if has_docs %}<a href="{% url 'docs' %}"{% if page == 'docs' %} aria-current="page"{% endif %}>Документы</a>{% endif %}
+    {% if has_clients %}<a href="{% url 'clients' %}"{% if page == 'clients' %} aria-current="page"{% endif %}>Клиенты</a>{% endif %}
+    <a href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>О нас</a>
+    <a href="{% url 'quote' %}"{% if page == 'quote' %} aria-current="page"{% endif %}>Опросный лист</a>
+  </nav>
 </div></header>
 <main id="main">
 {% block main %}{% endblock %}
+{% block contact %}{% include 'shop/_contact.html' %}{% endblock %}
 </main>
 <footer class="foot"><div class="wrap">
-  <a class="logo" href="{% url 'home' %}" aria-label="Technivex, на главную">TECHNI<b>VEX</b><small>Engineering &amp; Supply</small></a>
-  <a href="{% url 'catalog' %}">Каталог</a><a href="{% url 'quote' %}">Опросный лист</a><a href="mailto:{{ contacts.email }}">{{ contacts.email }}</a>
-  <span>© {% now 'Y' %} Technivex</span>
+  <div class="foot-brand"><a class="logo" href="{% url 'home' %}">TECHNI<b>VEX</b><small>Поставка промышленного оборудования</small></a>
+    <p>Промышленное оборудование и запчасти для пищевой, фармацевтической и энергетической отраслей.</p></div>
+  <div><h3>Каталог</h3><ul>{% for c in menu %}<li><a href="{% url 'catalog' %}#{{ c.slug }}">{{ c.name }}</a></li>{% endfor %}</ul></div>
+  <div><h3>Компания</h3><ul><li><a href="{% url 'about' %}">О нас</a></li><li><a href="{% url 'brands' %}">Марки</a></li>{% if has_clients %}<li><a href="{% url 'clients' %}">Клиенты</a></li>{% endif %}{% if has_docs %}<li><a href="{% url 'docs' %}">Документы</a></li>{% endif %}<li><a href="{% url 'quote' %}">Опросный лист</a></li></ul></div>
+  <div><h3>Контакты</h3><ul><li><a href="tel:{{ contacts.phone_link }}">{{ contacts.phone }}</a></li>{% if contacts.phone2 %}<li><a href="tel:{{ contacts.phone2_link }}">{{ contacts.phone2 }}</a></li>{% endif %}
+    <li><a href="mailto:{{ contacts.email }}">{{ contacts.email }}</a></li><li>{{ contacts.address }}</li>{% if contacts.hours %}<li>{{ contacts.hours }}</li>{% endif %}</ul></div>
+  <p class="copy">© {% now 'Y' %} Technivex</p>
 </div></footer>
 <nav class="dock" aria-label="Быстрые действия">
-  <a href="{% url 'catalog' %}">Каталог</a><a href="tel:{{ contacts.phone_link }}">Позвонить</a><a class="main" href="{% url 'quote' %}">Заявка</a>
+  <a href="{% url 'catalog' %}">Каталог</a><a href="tel:{{ contacts.phone_link }}">Позвонить</a><a class="main" href="#contacts">Связаться</a>
 </nav>
+{% endwith %}
 <script src="{% static 'js/site.js' %}"></script>
 </body>
 </html>

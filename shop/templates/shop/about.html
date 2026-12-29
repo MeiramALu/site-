@@ -1,0 +1,41 @@
+{% extends 'shop/base.html' %}
+{% block title %}О компании | Technivex{% endblock %}
+{% block description %}Technivex поставляет промышленное оборудование и запасные части предприятиям Казахстана и помогает подобрать их под процесс.{% endblock %}
+{% block main %}
+{# Только факты из исходного сайта и цифры из базы. Год основания, историю, клиентов добавлять лишь по реальным данным. #}
+<section class="page"><div class="wrap"><p class="kicker">О нас</p><h1>Инженерные решения для промышленности</h1>
+<p>Поставляем промышленное оборудование и запасные части предприятиям Казахстана и помогаем подобрать их под конкретный процесс.</p>
+<ul class="stats on-page">
+  <li><b>{{ n_categories }}</b> направления каталога</li><li><b>{{ n_products }}</b> видов оборудования</li>
+  <li><b>{{ n_brands }}</b> марок в подборе</li><li><b>3</b> отрасли: пищевая, фарма, энергетика</li></ul></div></section>
+<section class="sec"><div class="wrap about">
+  <div class="who-head"><p class="kicker dark">О компании</p><h2>Кто мы</h2>
+    <div class="brand-plate"><span class="brand-word">TECHNI<b>VEX</b></span>
+      <p>Промышленные запчасти.<br>Инжиниринг.<br>Надёжные поставки.</p><small>Engineering &amp; Supply</small></div></div>
+  <div class="who-text">
+    <p class="lead"><span class="brand">Techni<b>vex</b></span> поставляет <strong>промышленное оборудование и запасные части</strong> предприятиям Казахстана и помогает подобрать их <strong>под конкретный процесс</strong>.</p>
+    <ul class="who-list">{% for c in menu %}
+      <li><b>{{ c.name }}</b> {% for p in c.products.all|slice:':3' %}{{ p.name|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+    <blockquote>Для производства важны две вещи: чтобы деталь подошла и чтобы она приехала вовремя.</blockquote>
+    <p>Поэтому параметры проверяем <strong>до заказа</strong>, а срок называем <strong>до оплаты</strong>.</p>
+  </div>
+</div></section>
+<section class="sec sec-light"><div class="wrap">
+  <div class="head"><h2>Отрасли</h2><p>Работаем с пищевыми, фармацевтическими и энергетическими предприятиями.</p></div>
+  <div class="values three">
+    <div><h3>Пищевая отрасль</h3><p>Санитарная арматура, насосы, теплообмен, сепарация.</p></div>
+    <div><h3>Фармацевтика</h3><p>Гигиенические датчики, клапаны, ёмкости, анализ сред.</p></div>
+    <div><h3>Энергетика</h3><p>Паровая арматура, приборы учёта, приводы и автоматика.</p></div>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="head"><h2>Наши услуги</h2></div>
+  <div class="values">
+    <div><h3>Поставка оборудования и запчастей</h3><p>Находим нужную позицию у производителя, согласуем цену и срок, привозим на ваш склад.</p></div>
+    <div><h3>Инженерный подбор</h3><p>Рассчитываем насосы, теплообменники и клапаны по параметрам вашего процесса.</p></div>
+    <div><h3>Проектные решения</h3><p>Собираем узлы и установки под задачу: дозирование, мойка, пастеризация.</p></div>
+    <div><h3>Автоматизация</h3><p>Подбираем контроллеры, приводы и датчики, которые работают друг с другом.</p></div>
+  </div>
+  <p class="after actions"><a class="btn" href="{% url 'quote' %}">Отправить запрос</a><a class="btn btn-line" href="{% url 'brands' %}">Марки оборудования</a></p>
+</div></section>
+{% endblock %}

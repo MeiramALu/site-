@@ -67,7 +67,12 @@ class Item(models.Model):
 
 
 class Brand(models.Model):
+    """Марка, оборудование которой подбираем: на сайте раздел «Марки»."""
     name = models.CharField('название', max_length=80, unique=True)
+    country = models.CharField('страна', max_length=60, blank=True)
+    description = models.CharField('основная продукция', max_length=200, blank=True)
+    logo = models.ImageField('логотип', upload_to='brands/', blank=True, help_text='Без логотипа на сайте будет название.')
+    website = models.URLField('сайт', blank=True)
     order = models.PositiveSmallIntegerField('порядок', default=0)
 
     class Meta:
@@ -79,10 +84,55 @@ class Brand(models.Model):
         return self.name
 
 
+class Client(models.Model):
+    name = models.CharField('название', max_length=120)
+    industry = models.CharField('отрасль', max_length=60, choices=[
+        ('food', 'Пищевая промышленность'), ('pharma', 'Фармацевтика'), ('energy', 'Энергетика'),
+        ('oil', 'Нефть и газ'), ('mining', 'Горная добыча и металлургия'), ('chem', 'Химия'), ('utility', 'Водоканалы и ЖКХ')])
+    city = models.CharField('город', max_length=60, blank=True)
+    logo = models.ImageField('логотип', upload_to='clients/', blank=True, help_text='Без логотипа на сайте будет название.')
+    supplied = models.CharField('что поставили', max_length=200, blank=True)
+    featured = models.BooleanField('показывать на главной', default=True)
+    order = models.PositiveSmallIntegerField('порядок', default=0)
+
+    class Meta:
+        verbose_name = 'клиент'
+        verbose_name_plural = 'клиенты'
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def initials(self):
+        words = [w for w in self.name.replace('«', ' ').replace('»', ' ').split() if w not in ('ТОО', 'АО', 'ИП')]
+        return ''.join(w[0] for w in words[:2]).upper()
+
+
+class Document(models.Model):
+    KINDS = [('cert', 'Сертификаты'), ('dealer', 'Дилерские письма'), ('reg', 'Регистрационные документы'), ('other', 'Прочее')]
+    title = models.CharField('название', max_length=200)
+    kind = models.CharField('раздел', max_length=10, choices=KINDS)
+    issuer = models.CharField('кем выдан', max_length=150, blank=True)
+    year = models.PositiveSmallIntegerField('год', null=True, blank=True)
+    file = models.FileField('файл (PDF или картинка)', upload_to='docs/', blank=True, help_text='Без файла посетитель сможет запросить копию.')
+    order = models.PositiveSmallIntegerField('порядок', default=0)
+
+    class Meta:
+        verbose_name = 'документ'
+        verbose_name_plural = 'документы'
+        ordering = ['kind', 'order', 'id']
+
+    def __str__(self):
+        return self.title
+
+
 class Contacts(models.Model):
     """Единственная запись: контакты, которые видны на всех страницах."""
     phone = models.CharField('телефон', max_length=40)
+    phone2 = models.CharField('второй телефон', max_length=40, blank=True)
     email = models.EmailField('почта')
+    hours = models.CharField('часы работы', max_length=80, blank=True)
     address = models.CharField('адрес', max_length=200)
     lat = models.FloatField('широта', default=43.2383, help_text='Точка на карте. Координаты можно скопировать из Google Карт или 2ГИС.')
     lon = models.FloatField('долгота', default=76.9455)
@@ -109,6 +159,10 @@ class Contacts(models.Model):
     @property
     def phone_link(self):
         return ''.join(c for c in self.phone if c.isdigit() or c == '+')
+
+    @property
+    def phone2_link(self):
+        return ''.join(c for c in self.phone2 if c.isdigit() or c == '+')
 
 
 class Lead(models.Model):

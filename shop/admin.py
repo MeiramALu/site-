@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import Brand, Category, Contacts, Item, Lead, Product
+from .models import Brand, Category, Client, Contacts, Document, Item, Lead, Product
 
 
 class ProductInline(admin.TabularInline):
@@ -42,8 +42,29 @@ class ItemAdmin(admin.ModelAdmin):
 
 @admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
-    list_display = ['name', 'order']
+    list_display = ['name', 'country', 'description', 'order']
     list_editable = ['order']
+    list_filter = ['country']
+    search_fields = ['name', 'description']
+
+
+@admin.register(Client)
+class ClientAdmin(admin.ModelAdmin):
+    list_display = ['name', 'industry', 'city', 'featured', 'order']
+    list_editable = ['featured', 'order']
+    list_filter = ['industry', 'featured']
+    search_fields = ['name', 'supplied']
+
+
+@admin.register(Document)
+class DocumentAdmin(admin.ModelAdmin):
+    list_display = ['title', 'kind', 'issuer', 'year', 'has_file', 'order']
+    list_editable = ['order']
+    list_filter = ['kind']
+
+    @admin.display(description='файл', boolean=True)
+    def has_file(self, obj):
+        return bool(obj.file)
 
 
 @admin.register(Contacts)

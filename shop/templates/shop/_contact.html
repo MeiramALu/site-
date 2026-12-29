@@ -1,0 +1,15 @@
+<section class="sec contact" id="contacts"><div class="wrap">
+  <div><h2>Свяжитесь с нами для консультации</h2><p class="lead">Напишите, что нужно найти, и ответим на почту или перезвоним. Для точного подбора заполните <a href="{% url 'quote' %}">опросный лист</a>.</p>
+  <dl><dt>Телефон</dt><dd><a href="tel:{{ contacts.phone_link }}">{{ contacts.phone }}</a>{% if contacts.phone2 %}<br><a href="tel:{{ contacts.phone2_link }}">{{ contacts.phone2 }}</a>{% endif %}</dd>
+  <dt>Почта</dt><dd><a href="mailto:{{ contacts.email }}">{{ contacts.email }}</a></dd>
+  <dt>Адрес</dt><dd>{{ contacts.address }}{% if contacts.hours %}<br><small>{{ contacts.hours }}</small>{% endif %}</dd></dl></div>
+  <form id="quick" method="post" action="{% url 'home' %}#contacts">
+    {% csrf_token %}
+    <h3>Напишите нам!</h3>
+    <div class="trap" aria-hidden="true"><label>Не заполняйте<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label>Имя<input name="name" maxlength="100" autocomplete="name" value="{{ form.name.value|default_if_none:'' }}" required>{% for e in form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+    <label>Телефон или почта<input name="contact" maxlength="150" value="{{ form.contact.value|default_if_none:'' }}" required>{% for e in form.contact.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+    <label>Ваш вопрос<textarea name="comment" maxlength="5000" required>{{ form.comment.value|default_if_none:'' }}</textarea>{% for e in form.comment.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+    <div><button class="btn">Отправить заявку</button></div>
+  </form>
+</div></section>

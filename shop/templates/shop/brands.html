@@ -1,0 +1,16 @@
+{% extends 'shop/base.html' %}
+{% block title %}Марки оборудования | Technivex{% endblock %}
+{% block description %}Марки промышленного оборудования, которое мы подбираем и поставляем предприятиям Казахстана.{% endblock %}
+{% block main %}
+<section class="page"><div class="wrap"><p class="kicker">Марки</p><h1>Подбираем оборудование этих марок</h1>
+<p>Если нужной марки нет в списке, пришлите запрос: проверим возможность поставки.</p></div></section>
+<div class="wrap sec">
+  <ul class="partner-list">{% for b in brands %}
+    <li><div class="logo-tile">{% if b.logo %}<img src="{{ b.logo.url }}" alt="{{ b.name }}" loading="lazy">{% else %}<span class="word">{{ b.name }}</span>{% endif %}</div>
+      <div><h2>{% if b.website %}<a href="{{ b.website }}" target="_blank" rel="noopener">{{ b.name }}</a>{% else %}{{ b.name }}{% endif %}</h2>
+      {% if b.country %}<small>{{ b.country }}</small>{% endif %}{% if b.description %}<p>{{ b.description }}</p>{% endif %}</div>
+      <a class="btn btn-line" href="{% url 'quote' %}?model={{ b.name|urlencode }}">Запросить</a></li>
+  {% endfor %}</ul>
+  <p class="note">Товарные знаки принадлежат их владельцам и указаны для обозначения поставляемого оборудования.</p>
+</div>
+{% endblock %}

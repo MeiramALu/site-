@@ -15,5 +15,9 @@ urlpatterns = [
     path('search/', views.search, name='search'),
     path('request/', views.quote, name='quote'),
     path('sent/', views.sent, name='sent'),
+    path('brands/', views.brands, name='brands'),
+    path('clients/', views.clients, name='clients'),
+    path('docs/', views.docs, name='docs'),
+    path('about/', views.about, name='about'),
     path('admin/', admin.site.urls),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)  # на сервере /media/ отдаёт nginx

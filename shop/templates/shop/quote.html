@@ -19,10 +19,11 @@
 <label>Имя<input name="name" maxlength="100" value="{{ form.name.value|default_if_none:'' }}" autocomplete="name" required>{% for e in form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label><label>Телефон или почта<input name="contact" maxlength="150" value="{{ form.contact.value|default_if_none:'' }}" required>{% for e in form.contact.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
 <label class="wide">Компания<input name="company" maxlength="150" value="{{ form.company.value|default_if_none:'' }}" autocomplete="organization">{% for e in form.company.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></fieldset>
 </div>
-<aside class="preview"><h3>Текст запроса</h3><pre id="out"></pre>
+<aside class="preview"><h2 class="h3">Текст запроса</h2><pre id="out"></pre>
 <div class="actions"><button class="btn">Отправить запрос</button><button class="btn btn-line" type="button" id="copy">Скопировать</button></div>
 <p class="status" role="status"></p></aside>
 </form></div>
 {{ fields|json_script:'fields' }}
 {{ values|json_script:'values' }}
 {% endblock %}
+{% block contact %}{% endblock %}

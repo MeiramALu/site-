@@ -5,7 +5,7 @@
 <section class="page"><div class="wrap"><h1>Каталог</h1><p>Приборы, технологическое оборудование, арматура и электротехника.</p>
 <p class="count" role="status"></p></div></section>
 <div class="wrap sec cat-layout">
-<nav class="side" aria-label="Разделы каталога">{% for c in categories %}<a href="#{{ c.slug }}">{{ c.name }}</a>{% endfor %}</nav>
+<nav class="side" aria-label="Разделы каталога">{% for c in categories %}<a href="#{{ c.slug }}"><svg viewBox="0 0 92 76" aria-hidden="true">{{ c.icon|safe }}</svg><span>{{ c.name }}</span></a>{% endfor %}</nav>
 <div>{% if has_demo %}<p class="note demo">Изображения и характеристики в каталоге указаны для примера. Точные данные пришлём по запросу.</p>{% endif %}
 {% for c in categories %}
 <section class="group" id="{{ c.slug }}"><h2>{{ c.name }}</h2>

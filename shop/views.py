@@ -1,11 +1,12 @@
 import re
+from datetime import date
 
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_safe
 
 from .forms import QuestionForm, QuoteForm
-from .models import Brand, Category, Item, Product
+from .models import Brand, Category, Client, Document, Item, Product
 from .params import FIELDS
 
 
@@ -19,6 +20,11 @@ def categories():
     return Category.objects.prefetch_related('products__items')
 
 
+def stats():
+    # Только то, что считается из базы: никаких «лет на рынке»
+    return {'n_categories': Category.objects.count(), 'n_products': Product.objects.count(), 'n_brands': Brand.objects.count()}
+
+
 def home(request):
     form = QuestionForm(request.POST or None)
     if request.method == 'POST':
@@ -29,7 +35,8 @@ def home(request):
             form.save()
             return redirect('sent')
     return render(request, 'shop/home.html', {
-        'categories': categories(), 'items': Item.objects.filter(featured=True).select_related('product')[:8], 'brands': Brand.objects.all(), 'form': form,
+        'categories': categories(), 'items': Item.objects.filter(featured=True).select_related('product')[:8],
+        'brands': Brand.objects.all()[:12], 'clients': Client.objects.filter(featured=True)[:12], 'form': form, **stats(),
     })
 
 
@@ -66,6 +73,32 @@ def quote(request):
         'categories': categories(), 'form': form, 'selected': product.slug if product else '',
         'fields': FIELDS, 'values': values,
     })
+
+
+@require_safe
+def brands(request):
+    return render(request, 'shop/brands.html', {'brands': Brand.objects.all(), 'page': 'brands'})
+
+
+@require_safe
+def clients(request):
+    groups = {}
+    for c in Client.objects.all():
+        groups.setdefault(c.get_industry_display(), []).append(c)
+    return render(request, 'shop/clients.html', {'groups': groups, 'total': sum(map(len, groups.values()))})
+
+
+@require_safe
+def docs(request):
+    groups = {}
+    for d in Document.objects.all():
+        groups.setdefault(d.get_kind_display(), []).append(d)
+    return render(request, 'shop/docs.html', {'groups': groups})
+
+
+@require_safe
+def about(request):
+    return render(request, 'shop/about.html', stats())
 
 
 @require_safe

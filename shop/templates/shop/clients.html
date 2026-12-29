@@ -1,0 +1,16 @@
+{% extends 'shop/base.html' %}
+{% block title %}Клиенты | Technivex{% endblock %}
+{% block description %}Предприятия, которым мы поставляем промышленное оборудование и запчасти.{% endblock %}
+{% block main %}
+<section class="page"><div class="wrap"><p class="kicker">Клиенты</p><h1>Наши клиенты</h1>
+<p>Предприятия, которым мы поставляли оборудование.</p></div></section>
+<div class="wrap sec">
+{% for industry, list in groups.items %}
+  <section class="group"><h2>{{ industry }}</h2>
+    <ul class="client-list">{% for c in list %}<li><span class="mono" aria-hidden="true">{% if c.logo %}<img src="{{ c.logo.url }}" alt="">{% else %}{{ c.initials }}{% endif %}</span>
+      <div><h3>{{ c.name }}</h3>{% if c.city %}<small>{{ c.city }}</small>{% endif %}{% if c.supplied %}<p>{{ c.supplied }}</p>{% endif %}</div></li>{% endfor %}</ul>
+  </section>
+{% empty %}<p class="empty">Список клиентов скоро появится.</p>
+{% endfor %}
+</div>
+{% endblock %}

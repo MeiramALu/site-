@@ -4,7 +4,8 @@ const nav = document.querySelector('.nav');
 function toggleMenu(open) {
   nav.classList.toggle('open', open);
   burger.setAttribute('aria-expanded', open);
-  burger.textContent = open ? 'Закрыть' : 'Меню';
+  burger.querySelector('span').textContent = open ? 'Закрыть' : 'Меню';
+  document.body.classList.toggle('menu-open', open);
 }
 burger.addEventListener('click', () => toggleMenu(!nav.classList.contains('open')));
 nav.addEventListener('click', e => { if (e.target.closest('a')) toggleMenu(false); });
@@ -18,7 +19,7 @@ const found = document.querySelector('#found');
 const norm = s => s.toLowerCase().replace(/ё/g, 'е');
 const stem = s => norm(s).split(/\s+/).filter(Boolean).map(w => w.length > 4 ? w.replace(/[аеиоуыэюяьй]+$/, '') : w);
 
-if (document.querySelector('.group')) {
+if (document.querySelector('.cat-layout')) {
   const count = document.querySelector('.count');
   const filter = () => {
     const words = stem(search.value);
@@ -117,9 +118,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTimeout(() => { e.target.classList.remove('wait', 'seen'); e.target.style.transitionDelay = ''; }, 1200);
     });
   }, {rootMargin: '0px 0px -8% 0px'});
-  document.querySelectorAll('.card, .cat, .service, .steps li, .brands li, .about dl div, .map-card').forEach(el => {
-    if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); show.observe(el); }
-  });
+  // сначала все замеры, потом все правки классов: иначе браузер пересчитывает раскладку на каждом блоке
+  const below = [...document.querySelectorAll('.card, .cat, .service, .steps li, .logo-tile, .about dl div, .map-card, .timeline li, .values div, .doc-list li, .client-list li, .partner-list>li')]
+    .filter(el => el.getBoundingClientRect().top > innerHeight);
+  below.forEach(el => { el.classList.add('wait'); show.observe(el); });
 }
 
 // Опросный лист: набор полей зависит от типа оборудования, справа виден текст запроса
@@ -168,3 +170,15 @@ if (req) {
   });
   fields();
 }
+
+// Тень у шапки только после прокрутки: вверху страницы шапка сливается с баннером
+const bar = document.querySelector('.top');
+const shade = () => bar.classList.toggle('scrolled', scrollY > 8);
+addEventListener('scroll', shade, {passive: true});
+shade();
+
+// Телефон: насколько поднять шапку, чтобы скрылся только ряд с логотипом
+const logo = bar.querySelector('.logo');
+const lift = () => bar.style.setProperty('--lift', `-${logo.offsetTop + logo.offsetHeight}px`);
+addEventListener('resize', lift);
+lift();
