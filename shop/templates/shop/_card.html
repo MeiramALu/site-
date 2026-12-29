@@ -1,0 +1,9 @@
+<article class="card item"{% if anchor %} id="{{ anchor }}"{% endif %}>
+  <a class="card-link" href="{{ item.get_absolute_url }}">
+    <span class="photo" style="view-transition-name:item-{{ item.pk }}">{% if item.image %}<img src="{{ item.image.url }}" alt="" width="1000" height="750" loading="lazy">{% else %}<span>Фото уточняйте у менеджера</span>{% endif %}</span>
+    <h3>{{ item.name }}</h3>
+  </a>
+  <p>{{ item.summary }}</p>
+  <p class="order"><a href="{% url 'quote' %}?item={{ item.product.slug }}&amp;model={{ item.name|urlencode }}" aria-label="Связаться для заказа: {{ item.name }}">Связаться для заказа</a></p>
+  <span hidden>{{ item.product.name }}</span>
+</article>

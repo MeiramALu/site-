@@ -1,0 +1,23 @@
+{% extends 'shop/base.html' %}
+{% block title %}Каталог оборудования | Technivex{% endblock %}
+{% block description %}Каталог: КИП, насосы, теплообменники, арматура, контроллеры и приводы.{% endblock %}
+{% block main %}
+<section class="page"><div class="wrap"><h1>Каталог</h1><p>Приборы, технологическое оборудование, арматура и электротехника.</p>
+<p class="count" role="status"></p></div></section>
+<div class="wrap sec cat-layout">
+<nav class="side" aria-label="Разделы каталога">{% for c in categories %}<a href="#{{ c.slug }}">{{ c.name }}</a>{% endfor %}</nav>
+<div>{% if has_demo %}<p class="note demo">Изображения и характеристики в каталоге указаны для примера. Точные данные пришлём по запросу.</p>{% endif %}
+{% for c in categories %}
+<section class="group" id="{{ c.slug }}"><h2>{{ c.name }}</h2>
+  <div class="cards">
+  {% for p in c.products.all %}{% for item in p.items.all %}
+    {% if forloop.first %}{% include 'shop/_card.html' with anchor=p.slug %}{% else %}{% include 'shop/_card.html' %}{% endif %}
+  {% empty %}
+    <article class="card item" id="{{ p.slug }}"><a class="card-link" href="{% url 'quote' %}?item={{ p.slug }}"><span class="photo"><span>Подберём по вашим параметрам</span></span><h3>{{ p.name }}</h3></a><p>{{ p.description }}</p></article>
+  {% endfor %}{% endfor %}
+  </div>
+</section>
+{% endfor %}
+<p class="empty" hidden>Ничего не нашлось. Попробуйте другое слово или <a href="{% url 'quote' %}">отправьте запрос</a>: проверим позицию вручную.</p></div>
+</div>
+{% endblock %}

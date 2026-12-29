@@ -1,0 +1,24 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ item.name }} | Technivex{% endblock %}
+{% block description %}{{ item.summary }}{% endblock %}
+{% block main %}
+<div class="wrap product">
+  <nav class="crumbs" aria-label="Вы здесь"><a href="{% url 'catalog' %}">Каталог</a> / <a href="{% url 'catalog' %}#{{ item.product.category.slug }}">{{ item.product.category }}</a> / {{ item.product }}</nav>
+  <div class="product-top">
+    <div class="photo big" style="view-transition-name:item-{{ item.pk }}">{% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" width="1000" height="750">{% else %}<span>Фото уточняйте у менеджера</span>{% endif %}</div>
+    <div>
+      <h1>{{ item.name }}</h1>
+      <p class="sum">{{ item.summary }}</p>
+      <p class="how">Свяжитесь с нами для заказа: подберём комплектацию и сообщим условия поставки.</p>
+      <div class="actions"><a class="btn" href="{% url 'quote' %}?item={{ item.product.slug }}&amp;model={{ item.name|urlencode }}">Связаться для заказа</a>
+      <a class="btn btn-line" href="tel:{{ contacts.phone_link }}">Позвонить</a></div>
+      {% if item.is_demo %}<p class="note">Изображение и характеристики указаны для примера.</p>{% endif %}
+    </div>
+  </div>
+  <div class="product-info">
+    <section><h2>Описание</h2>{{ item.description|linebreaks }}</section>
+    {% if item.spec_rows %}<section><h2>Характеристики</h2><dl>{% for name, value in item.spec_rows %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></section>{% endif %}
+  </div>
+  {% if related %}<section class="related"><h2>Из того же раздела</h2><div class="cards">{% for item in related %}{% include 'shop/_card.html' %}{% endfor %}</div></section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'shop/base.html' %}
+{% block title %}Technivex: промышленное оборудование и запчасти в Казахстане{% endblock %}
+{% block description %}Поставка промышленного оборудования и запасных частей, инженерный подбор и проектные решения для предприятий Казахстана.{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="wrap"><h1>Инженерные решения <br>для промышленности</h1>
+  <p>Промышленные запчасти. Инжиниринг. Надёжные поставки.</p>
+  <a class="btn" href="#services">Наши услуги →</a></div>
+  <div class="scheme"><svg viewBox="0 0 1300 340" role="group" aria-label="Схема технологической линии: выберите узел, чтобы открыть раздел каталога">
+<path class="pipe" d="M0 90H130M130 230H1300"/><path class="pipe-in" d="M0 90H130M130 230H1300"/><path class="flow" d="M0 90H130M130 230H1300"/>
+<a class="node" href="{% url 'catalog' %}#emkosti"><path class="s" d="M75 80a55 26 0 0 1 110 0v150a55 26 0 0 1-110 0z"/><path class="s n" d="M75 140q14-9 27 0t28 0 27 0 28 0"/><text x="130" y="318">Ёмкости</text></a>
+<a class="node" href="{% url 'catalog' %}#nasosy"><path class="s" d="M282 262l-14 22h84l-14-22"/><circle class="s" cx="310" cy="230" r="40"/><path class="s n" d="M294 200l54 30-54 30"/><text x="310" y="318">Насосы</text></a>
+<a class="node" href="{% url 'catalog' %}#teploobmen"><rect class="s" x="440" y="150" width="120" height="136"/><path class="s n" d="M440 230h14l18-52 28 86 28-86 18 52h14M472 150v-36M528 150v-36"/><text x="500" y="318">Теплообменники</text></a>
+<a class="node" href="{% url 'catalog' %}#rashod"><path class="s n" d="M690 210v-70"/><circle class="s" cx="690" cy="106" r="36"/><text class="tag" x="690" y="113">FT</text><path class="s" d="M656 206h68v48h-68z"/><text x="690" y="318">Расходомеры</text></a>
+<a class="node" href="{% url 'catalog' %}#reguliruyuschaya"><path class="s" d="M836 202v56l44-28 44 28v-56l-44 28z"/><path class="s n" d="M880 230v-66"/><path class="s" d="M842 164a38 36 0 0 1 76 0z"/><text x="880" y="318">Регулирующие клапаны</text></a>
+<a class="node" href="{% url 'catalog' %}#separatory"><path class="s" d="M1010 120h110v104l-42 62h-26l-42-62z"/><path class="s n" d="M1065 96v110M1034 190l31-28 31 28M1034 216l31-28 31 28"/><text x="1065" y="318">Сепараторы</text></a>
+<a class="node" href="{% url 'catalog' %}#kontrollery"><path class="s n" d="M1220 224v-60"/><rect class="s" x="1180" y="76" width="80" height="88"/><path class="s n" d="M1194 92h52v28h-52zM1196 140h6M1217 140h6M1238 140h6"/><text x="1220" y="318">Контроллеры</text></a>
+</svg></div>
+</section>
+{% if items %}<section class="sec sec-light" id="shop"><div class="wrap">
+  <div class="head"><h2>Витрина</h2><p>Насосы, арматура, приборы и автоматика. Откройте товар, чтобы посмотреть характеристики и оставить заявку.</p></div>
+  <div class="cards">{% for item in items %}{% include 'shop/_card.html' %}{% endfor %}</div>
+  <p class="after"><a class="btn" href="{% url 'catalog' %}">Смотреть все товары</a></p>
+  {% if items.0.is_demo %}<p class="note">Изображения и характеристики указаны для примера.</p>{% endif %}
+</div></section>{% endif %}
+<section class="sec" id="catalog"><div class="wrap">
+  <div class="head"><h2>Оборудование для всей технологической линии</h2><p>От датчика на трубе до готового узла. Выберите раздел или пришлите артикул, и мы подберём позицию.</p></div>
+  <div class="cats">
+  {% for c in categories %}
+    <div class="cat"><svg viewBox="0 0 92 76" aria-hidden="true">{{ c.icon|safe }}</svg>
+      <h3><a href="{% url 'catalog' %}#{{ c.slug }}">{{ c.name }}</a></h3>
+      <ul>{% for p in c.products.all %}<li><a href="{% url 'catalog' %}#{{ p.slug }}">{{ p.name }}</a></li>{% endfor %}</ul></div>
+  {% endfor %}
+  </div>
+  <p class="after"><a class="btn" href="{% url 'catalog' %}">Открыть каталог</a></p>
+</div></section>
+<section class="sec sec-light" id="services"><div class="wrap">
+  <div class="head"><h2>Наши услуги</h2><p>Работаем с пищевыми, фармацевтическими и энергетическими предприятиями.</p></div>
+  <div class="services" style="--light:#fff">
+    <div class="service"><h3>Поставка оборудования и запчастей</h3><p>Находим нужную позицию у производителя, согласуем цену и срок, привозим на ваш склад.</p>
+      <ul><li>Запасные части по артикулу или фото шильдика</li><li>Замена снятых с производства моделей</li><li>Комплектация линии одной заявкой</li></ul>
+      <a class="btn" href="{% url 'quote' %}?item=zapchasti">Запросить запчасть</a></div>
+    <div class="service"><h3>Инженерный подбор</h3><p>Рассчитываем насосы, теплообменники и клапаны по параметрам вашего процесса.</p></div>
+    <div class="service"><h3>Проектные решения</h3><p>Собираем узлы и установки под задачу: дозирование, мойка, пастеризация.</p></div>
+    <div class="service"><h3>Автоматизация</h3><p>Подбираем контроллеры, приводы и датчики, которые работают друг с другом.</p></div>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="head"><h2>Как проходит поставка</h2></div>
+  <ol class="steps">
+    <li><h3>Заявка</h3><p>Вы присылаете артикул, фото шильдика или заполненный опросный лист.</p></li>
+    <li><h3>Подбор</h3><p>Инженер проверяет параметры и предлагает подходящую модель.</p></li>
+    <li><h3>Предложение</h3><p>Вы получаете цену, срок поставки и условия оплаты.</p></li>
+    <li><h3>Доставка</h3><p>Привозим оборудование с документами на ваш объект.</p></li>
+  </ol>
+</div></section>
+<section class="sec sec-light" id="brands"><div class="wrap">
+  <div class="head"><h2>Подбираем оборудование этих марок</h2><p>Если нужной марки нет в списке, пришлите запрос: проверим возможность поставки.</p></div>
+  <ul class="brands">{% for b in brands %}<li>{{ b }}</li>{% endfor %}</ul>
+  <p class="note">Товарные знаки принадлежат их владельцам и указаны для обозначения поставляемого оборудования.</p>
+</div></section>
+<section class="sec" id="about"><div class="wrap about">
+  <h2>О компании</h2>
+  <div><p>Technivex поставляет промышленное оборудование и запасные части предприятиям Казахстана и помогает подобрать их под конкретный процесс.</p>
+  <p>Для производства важны две вещи: чтобы деталь подошла и чтобы она приехала вовремя. Поэтому параметры проверяем до заказа, а срок называем до оплаты.</p>
+  <dl><div><dt>Пищевая отрасль</dt><dd>Санитарная арматура, насосы, теплообмен, сепарация</dd></div>
+  <div><dt>Фармацевтика</dt><dd>Гигиенические датчики, клапаны, ёмкости, анализ сред</dd></div>
+  <div><dt>Энергетика</dt><dd>Паровая арматура, приборы учёта, приводы и автоматика</dd></div></dl></div>
+</div></section>
+<section class="sec contact" id="contacts"><div class="wrap">
+  <div><h2>Расскажите, что нужно найти</h2><p class="lead">Для точного подбора лучше заполнить <a href="{% url 'quote' %}">опросный лист</a>. Для вопроса хватит короткой формы.</p>
+  <dl><dt>Телефон</dt><dd><a href="tel:{{ contacts.phone_link }}">{{ contacts.phone }}</a></dd><dt>Почта</dt><dd><a href="mailto:{{ contacts.email }}">{{ contacts.email }}</a></dd><dt>Адрес</dt><dd>{{ contacts.address }}</dd></dl></div>
+  <form id="quick" method="post" action="{% url 'home' %}#contacts">
+    {% csrf_token %}
+    <div class="trap" aria-hidden="true"><label>Не заполняйте<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label>Имя<input name="name" maxlength="100" autocomplete="name" value="{{ form.name.value|default_if_none:'' }}" required>{% for e in form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+    <label>Телефон или почта<input name="contact" maxlength="150" value="{{ form.contact.value|default_if_none:'' }}" required>{% for e in form.contact.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+    <label>Ваш вопрос<textarea name="comment" maxlength="5000" required>{{ form.comment.value|default_if_none:'' }}</textarea>{% for e in form.comment.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+    <div><button class="btn">Отправить вопрос</button></div>
+  </form>
+</div></section>
+<section class="map" aria-label="Карта проезда">
+  <iframe src="{{ contacts.map_embed }}" title="Карта: {{ contacts.address }}" loading="lazy"></iframe>
+  <div class="map-card"><h2>Как нас найти</h2><p>{{ contacts.address }}</p>
+    <div class="actions"><a class="btn" href="{{ contacts.map_route }}" target="_blank" rel="noopener">Построить маршрут</a><a class="btn btn-line" href="{{ contacts.map_2gis }}" target="_blank" rel="noopener">Открыть в 2ГИС</a></div></div>
+</section>
+{% endblock %}

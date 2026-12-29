@@ -1,0 +1,28 @@
+{% extends 'shop/base.html' %}
+{% block title %}Опросный лист | Technivex{% endblock %}
+{% block description %}Заполните параметры оборудования и получите подбор и цену.{% endblock %}
+{% block main %}
+<section class="page"><div class="wrap"><h1>Опросный лист</h1><p>Выберите оборудование и укажите параметры, которые знаете. Остальное уточнит инженер.</p></div></section>
+<div class="wrap sec"><form id="request" class="req" method="post">
+{% csrf_token %}
+    <div class="trap" aria-hidden="true"><label>Не заполняйте<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div style="display:grid;gap:44px">
+<fieldset><legend>Оборудование</legend>
+<label class="wide">Тип<select name="type">
+<option value="" data-kind="part">Запасные части</option>
+{% for c in categories %}<optgroup label="{{ c.name }}">{% for p in c.products.all %}<option value="{{ p.slug }}" data-kind="{{ p.kind }}"{% if p.slug == selected %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</optgroup>
+{% endfor %}</select></label>
+<label>Марка или модель<input name="model" maxlength="150" value="{{ form.model.value|default_if_none:'' }}">{% for e in form.model.errors %}<span class="err">{{ e }}</span>{% endfor %}</label><label>Количество<input name="qty" maxlength="50" value="{{ form.qty.value|default_if_none:'' }}" inputmode="numeric">{% for e in form.qty.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></fieldset>
+<fieldset><legend>Параметры</legend><div id="params" class="wide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:end"></div>
+<label class="wide">Комментарий<textarea name="comment" maxlength="5000">{{ form.comment.value|default_if_none:'' }}</textarea>{% for e in form.comment.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></fieldset>
+<fieldset><legend>Как с вами связаться</legend>
+<label>Имя<input name="name" maxlength="100" value="{{ form.name.value|default_if_none:'' }}" autocomplete="name" required>{% for e in form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label><label>Телефон или почта<input name="contact" maxlength="150" value="{{ form.contact.value|default_if_none:'' }}" required>{% for e in form.contact.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="wide">Компания<input name="company" maxlength="150" value="{{ form.company.value|default_if_none:'' }}" autocomplete="organization">{% for e in form.company.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></fieldset>
+</div>
+<aside class="preview"><h3>Текст запроса</h3><pre id="out"></pre>
+<div class="actions"><button class="btn">Отправить запрос</button><button class="btn btn-line" type="button" id="copy">Скопировать</button></div>
+<p class="status" role="status"></p></aside>
+</form></div>
+{{ fields|json_script:'fields' }}
+{{ values|json_script:'values' }}
+{% endblock %}
